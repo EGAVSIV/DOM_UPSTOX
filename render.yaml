@@ -1,0 +1,39 @@
+# Render Blueprint - New > Blueprint > pick this repo.
+# Costs: a paid instance (Starter) + 1 GB disk. For a free instance see DEPLOY.md ("Free tier").
+services:
+  - type: web
+    name: orderflow-desk
+    runtime: python
+    plan: starter
+    region: singapore            # closest Render region to India
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run.py --no-browser
+    healthCheckPath: /healthz
+    autoDeploy: true
+    disk:                        # keeps the Upstox token, alert history and your rule edits across restarts
+      name: ofd-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: CLOUD
+        value: "1"
+      - key: DATA_DIR
+        value: /var/data
+      - key: APP_PASSWORD        # the password you will type to open the dashboard
+        sync: false
+      - key: SECRET_KEY          # signs the login cookie
+        generateValue: true
+      - key: UPSTOX_API_KEY
+        sync: false
+      - key: UPSTOX_API_SECRET
+        sync: false
+      - key: FLOW_SOURCE
+        value: EQ
+      - key: INCLUDE_INDICES
+        value: "1"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false

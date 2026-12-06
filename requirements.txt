@@ -1,0 +1,8 @@
+fastapi>=0.110
+uvicorn[standard]>=0.27
+websockets>=14.0
+requests>=2.31
+python-dotenv>=1.0
+upstox-python-sdk>=2.9      # only used for its compiled protobuf decoder (MarketDataFeedV3_pb2)
+protobuf>=4.25
+tzdata>=2024.1              # IST timezone data on Windows
