@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order-Flow Desk · F&amp;O</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">⚡ ORDER-FLOW <b>DESK</b></div>
+  <div class="combo">
+    <input id="symInput" placeholder="Search / select stock…" autocomplete="off" spellcheck="false">
+    <button class="caret" id="comboBtn" title="All F&O symbols">▾</button>
+    <div id="comboList"></div>
+  </div>
+  <div id="quote"><span class="s" id="qSym">—</span><span class="p" id="qPx"></span><span id="qChg" class="mono"></span><span id="qScore" class="pill"></span></div>
+  <div class="spacer"></div>
+  <div id="breadth" title="Share of symbols with positive vs negative flow score">
+    <small><span class="up" id="brUp">0</span><span>FLOW BREADTH</span><span class="dn" id="brDn">0</span></small>
+    <div class="bar"><i id="brG" style="background:var(--green);width:50%"></i><i id="brR" style="background:var(--red);width:50%"></i></div>
+  </div>
+  <button id="btnMap">▦ Market Map</button>
+  <button id="btnRules">⚙ Alert Rules</button>
+  <button id="btnSound" title="Alert sound on/off">🔊</button>
+  <div id="status"><span class="dot" id="dot"></span><span id="stText">connecting…</span></div>
+  <button id="btnConn" class="primary">Connect</button>
+  <button id="btnOut" title="Sign out" style="display:none">⎋</button>
+</header>
+
+<div id="app">
+  <aside id="left">
+    <div class="top5">
+      <div><h4 class="up">▲ Strongest buyers</h4><div id="topB"></div></div>
+      <div><h4 class="dn">▼ Strongest sellers</h4><div id="topS"></div></div>
+    </div>
+    <div class="scan-tools">
+      <input id="scanSearch" placeholder="Filter list (symbol or name)…">
+      <div class="tabs" id="scanTabs">
+        <button data-tab="buy" class="on">Buyers</button><button data-tab="sell">Sellers</button>
+        <button data-tab="act">Most active</button><button data-tab="alert">Recent alerts</button><button data-tab="az">A–Z</button>
+        <span style="flex:1"></span>
+        <button data-kind="ALL" class="on k">All</button><button data-kind="STOCK" class="k">Stocks</button>
+        <button data-kind="INDEX" class="k">Indices</button><button data-kind="WATCH" class="k">★</button>
+      </div>
+    </div>
+    <div id="scanWrap">
+      <table class="scan">
+        <thead><tr><th></th><th>Symbol</th><th data-s="ltp">LTP</th><th data-s="chg">Chg%</th><th data-s="d5v">Net Δ 5m</th><th data-s="bp5">Buy%</th><th data-s="score">Flow score</th></tr></thead>
+        <tbody id="scanBody"></tbody>
+      </table>
+    </div>
+  </aside>
+
+  <section id="center">
+    <div id="ctools">
+      <b id="cTitle" style="margin-right:6px">—</b>
+      <span class="dim" id="cSub"></span>
+      <span class="sep"></span>
+      <div class="tabs" id="winBtns">
+        <button data-w="300">5m</button><button data-w="600">10m</button><button data-w="900" class="on">15m</button><button data-w="1800">30m</button>
+      </div>
+      <span class="sep"></span>
+      <button id="tHeat" class="on">Heatmap</button><button id="tBub" class="on">Bubbles</button><button id="tCvd" class="on">Δ / CVD</button>
+      <span class="sep"></span>
+      <label>Min bubble <select id="minBub"><option value="0">all</option><option value="200000">₹2 L</option><option value="500000" selected>₹5 L</option><option value="1000000">₹10 L</option><option value="2500000">₹25 L</option><option value="5000000">₹50 L</option><option value="10000000">₹1 Cr</option></select></label>
+      <label>Heat gain <input type="range" id="gain" min="30" max="300" value="100"></label>
+      <label>Bubble size <input type="range" id="bsize" min="40" max="250" value="100"></label>
+    </div>
+    <div id="chartBox">
+      <canvas id="chart"></canvas>
+      <div id="chartMsg">Select a symbol</div>
+      <div id="tip"></div>
+    </div>
+    <div id="bottom">
+      <div class="panel">
+        <div class="ph"><span>Big-print tape</span><span class="acts">min <select id="tapeMin"><option value="0">all</option><option value="500000">₹5 L</option><option value="1000000" selected>₹10 L</option><option value="2500000">₹25 L</option><option value="5000000">₹50 L</option></select></span></div>
+        <div class="plist tape" id="tape"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span>Alerts <span id="alCount" class="pill a" style="margin-left:6px">0</span></span>
+          <span class="acts">
+            <select id="alPop" title="Pop-up + sound policy"><option value="high">pop-up: high + ★</option><option value="sev2">pop-up: sev ≥2</option><option value="off">pop-up: off</option></select>
+            <select id="alSide"><option value="">all sides</option><option value="BULL">bullish</option><option value="BEAR">bearish</option></select>
+            <select id="alSev"><option value="1">sev ≥1</option><option value="2">sev ≥2</option><option value="3">sev 3</option></select>
+            <label style="display:flex;gap:3px;align-items:center;white-space:nowrap"><input type="checkbox" id="alThis"> this</label>
+            <label style="display:flex;gap:3px;align-items:center;white-space:nowrap"><input type="checkbox" id="alWatch"> ★</label>
+          </span></div>
+        <div class="plist" id="alList"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside id="right">
+    <div class="rcard"><h4>Order book (DOM)<span class="dim" id="domInfo"></span></h4><table id="dom"></table></div>
+    <div class="rcard"><h4>Volume at price <span class="acts"><select id="profWin"><option value="5">5 m</option><option value="15" selected>15 m</option><option value="30">30 m</option><option value="0">session</option></select></span></h4><canvas id="prof"></canvas></div>
+    <div class="rcard"><h4>Flow statistics</h4><div class="stats" id="stats"></div></div>
+  </aside>
+</div>
+
+<div class="modal" id="mRules"><div class="mbox">
+  <header>Alert rules <button id="rulesX">✕</button></header>
+  <div class="body" id="rulesBody"></div>
+  <footer><span class="help" style="flex:1">Thresholds are in ₹ (price × quantity). Changes apply immediately and are saved in <code>data/rules.json</code>.</span>
+    <button id="tgTest">Test Telegram</button><button class="primary" id="rulesSave">Save rules</button></footer>
+</div></div>
+
+<div class="modal" id="mConn"><div class="mbox" style="max-width:640px">
+  <header>Data connection <button id="connX">✕</button></header>
+  <div class="body" id="connBody"></div>
+</div></div>
+
+<div class="modal" id="mMap"><div class="mbox">
+  <header>Market map · all F&amp;O symbols coloured by flow score <button id="mapX">✕</button></header>
+  <div class="body"><div id="mapGrid"></div></div>
+</div></div>
+
+<div id="toasts"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
